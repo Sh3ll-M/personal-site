@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Streaming This Week</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Unified streaming "what's new" board. Dark-first dashboard; each service carries its own accent.
+     Layout: sticky control bar + day-grouped responsive card grid. */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #eceef1;
+    --ink: #15171c;
+    --ink-soft: #565b66;
+    --ink-faint: #8a909c;
+    --line: #e1e4e9;
+    --line-strong: #cfd3da;
+    --accent: #15171c;
+    --good: #0f9b6c;
+    --warn: #c9821a;
+    --shadow: 0 1px 2px rgba(20,23,28,.06), 0 8px 24px rgba(20,23,28,.06);
+    --radius: 16px;
+
+    --netflix: #e50914;
+    --disney: #2f6bff;
+    --prime: #11a5de;
+    --sky: #8b5cff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0c0d10;
+      --surface: #16181d;
+      --surface-2: #1e2127;
+      --ink: #f2f3f6;
+      --ink-soft: #abb1bd;
+      --ink-faint: #727885;
+      --line: #262a31;
+      --line-strong: #343942;
+      --accent: #ffffff;
+      --good: #35d499;
+      --warn: #e7a94a;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+      --netflix: #ff4d57;
+      --disney: #5a8bff;
+      --prime: #2bc0f2;
+      --sky: #a981ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0c0d10;
+    --surface: #16181d;
+    --surface-2: #1e2127;
+    --ink: #f2f3f6;
+    --ink-soft: #abb1bd;
+    --ink-faint: #727885;
+    --line: #262a31;
+    --line-strong: #343942;
+    --accent: #ffffff;
+    --good: #35d499;
+    --warn: #e7a94a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    --netflix: #ff4d57;
+    --disney: #5a8bff;
+    --prime: #2bc0f2;
+    --sky: #a981ff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 72px; }
+
+  /* ---- Masthead ---- */
+  header.mast { padding: 34px 0 20px; }
+  .kicker {
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin: 0 0 8px;
+  }
+  h1 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800; font-size: clamp(30px, 6vw, 48px); line-height: 1.02;
+    letter-spacing: -.02em; margin: 0; text-wrap: balance;
+  }
+  .daterange { color: var(--ink-soft); margin: 10px 0 0; font-size: 16px; }
+  .daterange b { color: var(--ink); font-weight: 600; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 15px; display: flex; align-items: baseline; gap: 8px; box-shadow: var(--shadow);
+  }
+  .stat .n { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--ink-soft); font-size: 13px; }
+  .stat .dot { width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+
+  /* ---- Controls ---- */
+  .controls {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    margin: 22px -20px 0; padding: 14px 20px;
+  }
+  .controls-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); margin-right: 2px; }
+
+  .chip {
+    font: inherit; font-size: 14px; font-weight: 600;
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color .15s, color .15s, background .15s, box-shadow .15s;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .chip .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .chip .ct { font-variant-numeric: tabular-nums; color: var(--ink-faint); font-weight: 600; font-size: 12px; }
+  .chip[aria-pressed="true"] { color: var(--ink); background: var(--surface); }
+  .chip.svc[aria-pressed="true"] { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+  .chip.svc[aria-pressed="false"] { opacity: .5; }
+  .chip.cat[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .chip.cat[aria-pressed="true"] .ct { color: color-mix(in srgb, var(--bg) 70%, var(--ink)); }
+
+  .spacer { flex: 1 1 auto; }
+  .search {
+    font: inherit; font-size: 14px; background: var(--surface); color: var(--ink);
+    border: 1.5px solid var(--line-strong); border-radius: 999px; padding: 7px 14px; min-width: 170px;
+  }
+  .search::placeholder { color: var(--ink-faint); }
+  .search:focus, .chip:focus-visible, .toggle:focus-visible { outline: 2px solid var(--disney); outline-offset: 2px; }
+
+  .toggle {
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink-soft);
+    border-radius: 999px; padding: 7px 14px; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .toggle[aria-pressed="true"] { color: var(--ink); border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+  .toggle svg { width: 15px; height: 15px; }
+
+  /* ---- Day groups ---- */
+  .day { margin-top: 30px; }
+  .day-head {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
+    position: sticky; top: 118px; z-index: 5;
+  }
+  .day-head h2 {
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 18px; margin: 0;
+    letter-spacing: -.01em; white-space: nowrap;
+  }
+  .day-head .line { height: 1px; background: var(--line); flex: 1; }
+  .tag {
+    font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  }
+  .tag.now { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); }
+  .tag.today { color: var(--bg); background: var(--ink); }
+  .tag.soon { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+
+  /* ---- Cards ---- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .card {
+    position: relative; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 16px 14px 18px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    transition: opacity .2s, transform .12s, border-color .2s;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c); }
+  .card.seen { opacity: .44; }
+  .card.seen:hover { opacity: .85; }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .svc-badge {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .02em; color: var(--c);
+    display: inline-flex; align-items: center; gap: 7px; text-transform: none;
+  }
+  .svc-badge .sw { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+  .star {
+    border: none; background: transparent; cursor: pointer; padding: 2px; margin: -2px -2px 0 0;
+    color: var(--ink-faint); line-height: 0; border-radius: 8px;
+  }
+  .star:hover { color: var(--warn); background: var(--surface-2); }
+  .star svg { width: 20px; height: 20px; }
+  .star[aria-pressed="true"] { color: var(--warn); }
+  .star[aria-pressed="true"] svg { fill: var(--warn); }
+
+  .title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 18px; line-height: 1.16; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; }
+  .pill.date { color: var(--ink); }
+  .note { color: var(--ink-soft); font-size: 14px; line-height: 1.45; margin: 0; }
+  .card-actions { margin-top: auto; padding-top: 6px; display: flex; gap: 8px; }
+  .seenbtn {
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink-soft);
+    border: 1px solid var(--line); background: transparent; border-radius: 9px; padding: 6px 11px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .seenbtn:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .seenbtn svg { width: 14px; height: 14px; }
+  .card.seen .seenbtn { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+
+  .empty { text-align: center; color: var(--ink-faint); padding: 60px 20px; display: none; }
+  .empty h3 { font-family: "Bricolage Grotesque", sans-serif; color: var(--ink-soft); margin: 0 0 6px; }
+
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 13px; line-height: 1.55; }
+  footer a { color: var(--ink-soft); }
+
+  @media (max-width: 560px) {
+    .day-head { top: 150px; }
+    .controls { position: static; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <p class="kicker">Across your apps</p>
+    <h1>Streaming This Week</h1>
+    <p class="daterange" id="daterange"></p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="controls">
+    <div class="controls-inner">
+      <div class="row" id="svcRow"><span class="row-label">Service</span></div>
+      <div class="row" id="catRow"><span class="row-label">Type</span></div>
+      <div class="row">
+        <button class="toggle" id="watchToggle" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Watchlist
+        </button>
+        <button class="toggle" id="hideSeen" aria-pressed="false">Hide seen</button>
+        <span class="spacer"></span>
+        <input class="search" id="search" type="search" placeholder="Search titles…" aria-label="Search titles" />
+      </div>
+    </div>
+  </div>
+
+  <main id="feed"></main>
+  <div class="empty" id="empty">
+    <h3>Nothing matches those filters</h3>
+    <p>Try turning a service back on, or clearing the search.</p>
+  </div>
+
+  <footer>
+    <p>Showing UK listings for early December 2026, gathered from public schedule guides. Release dates occasionally shift — check the app before planning your evening. Your watchlist and “seen” marks are saved in this browser only.</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SERVICES = {
+    netflix: { name: "Netflix",      c: "var(--netflix)" },
+    disney:  { name: "Disney+",      c: "var(--disney)" },
+    prime:   { name: "Prime Video",  c: "var(--prime)" },
+    sky:     { name: "Sky / NOW",    c: "var(--sky)" }
+  };
+
+  var CATS = [
+    { id: "film",   label: "Film" },
+    { id: "series", label: "Series" },
+    { id: "live",   label: "Live & Sport" },
+    { id: "other",  label: "Other" }
+  ];
+
+  // date = ISO; cat drives the Type filter; type is the human label on the card.
+  var ITEMS = [
+    // Netflix
+    { svc:"netflix", title:"Pride & Prejudice", type:"Limited Series", cat:"series", date:"2026-12-03", note:"Dolly Alderton's Jane Austen adaptation, with Emma Corrin, Jack Lowden and Olivia Colman." },
+    { svc:"netflix", title:"Furiosa: A Mad Max Saga", type:"Film", cat:"film", date:"2026-12-01", note:"The Mad Max prequel lands on streaming, part of a big batch of new films this week." },
+    { svc:"netflix", title:"The Gallerist", type:"Film", cat:"film", date:"2026-12-05", note:"Jenna Ortega headlines a new thriller." },
+    { svc:"netflix", title:"Fireplace", type:"Film", cat:"film", date:"2026-12-01", note:"New original film added to the December line-up." },
+    { svc:"netflix", title:"Gift", type:"Series", cat:"series", date:"2026-12-01", note:"Korean drama arriving this month." },
+    { svc:"netflix", title:"The Murder of JonBenét Ramsey", type:"Limited Series", cat:"series", date:"2026-12-10", note:"True-crime limited series." },
+    { svc:"netflix", title:"Tyson Fury vs Anthony Joshua", type:"Live Boxing", cat:"live", date:"2026-12-11", note:"Heavyweight blockbuster, streaming live (early hours of the 12th UK time)." },
+
+    // Disney+
+    { svc:"disney", title:"Breaking Spencer Matthews", type:"Documentary", cat:"other", date:"2026-12-04", note:"Feature documentary following the former Made in Chelsea star." },
+    { svc:"disney", title:"Diary of a Wimpy Kid Christmas: The Getaway", type:"Film", cat:"film", date:"2026-12-04", note:"Animated festive outing for the family." },
+    { svc:"disney", title:"Only Murders in the Building", type:"Series · S6", cat:"series", date:"2026-12-08", note:"Season 6 opens with a two-episode premiere, then weekly." },
+    { svc:"disney", title:"Raising Chelsea", type:"Series · S2", cat:"series", date:"2026-12-10", note:"Second season premiere." },
+    { svc:"disney", title:"Percy Jackson and the Olympians", type:"Series · S3 finale", cat:"series", date:"2026-12-11", note:"Season 3 wraps up." },
+    { svc:"disney", title:"The Game Awards 2026", type:"Live Event", cat:"live", date:"2026-12-11", note:"Streamed live — 12:30am GMT into Friday the 11th." },
+
+    // Prime Video
+    { svc:"prime", title:"The Man with the Bag", type:"Film", cat:"film", date:"2026-12-02", note:"Schwarzenegger and Alan Ritchson in a holiday action-comedy — Prime's headline original." },
+    { svc:"prime", title:"The Devil's Hour", type:"Series · S3", cat:"series", date:"2026-12-04", note:"Third season of the Peter Capaldi thriller." },
+    { svc:"prime", title:"Quiz from God", type:"Series", cat:"series", date:"2026-12-04", note:"New series added this week." },
+    { svc:"prime", title:"Love Actually", type:"Film", cat:"film", date:"2026-12-05", note:"The Christmas staple returns to the catalogue." },
+    { svc:"prime", title:"Sacred Jewel", type:"Series", cat:"series", date:"2026-12-05", note:"New series arrival." },
+    { svc:"prime", title:"Lee Cronin's The Mummy", type:"Film", cat:"film", date:"2026-12-07", note:"Horror reboot of the classic monster." },
+    { svc:"prime", title:"Shelter", type:"Film", cat:"film", date:"2026-12-07", note:"New film added this week." },
+    { svc:"prime", title:"Billie Eilish Concert Film", type:"Music", cat:"other", date:"2026-12-07", note:"Live concert film." },
+    { svc:"prime", title:"UEFA Champions League", type:"Live Football", cat:"live", date:"2026-12-08", note:"Tuesday-night fixture, kick-off 8pm GMT." },
+    { svc:"prime", title:"Maxton Hall: The World Between Us", type:"Series · S3", cat:"series", date:"2026-12-09", note:"Third and final season." },
+
+    // Sky / NOW
+    { svc:"sky", title:"Dangerous Debussy", type:"Documentary", cat:"other", date:"2026-12-01", note:"Arts documentary on Sky Arts." },
+    { svc:"sky", title:"Josh Widdicombe: Not My Cup of Tea", type:"Comedy Special", cat:"other", date:"2026-12-03", note:"Stand-up special on Sky One." },
+    { svc:"sky", title:"Never Mind the Xmas Buzzcocks", type:"Comedy", cat:"other", date:"2026-12-05", note:"Two festive specials of the music panel show." },
+    { svc:"sky", title:"The Trip to the Northern Lights", type:"Series", cat:"series", date:"2026-12-10", note:"Steve Coogan and Rob Brydon hit the road again." }
+  ];
+
+  var TODAY = "2026-12-04";
+
+  // ---- State (persisted per-browser) ----
+  var store = {
+    read: function (k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } },
+    write: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  function idOf(it) { return it.svc + ":" + it.title; }
+  var watch = store.read("stw.watch", {});
+  var seen = store.read("stw.seen", {});
+  var ui = store.read("stw.ui", {});
+
+  var activeSvc = {}; Object.keys(SERVICES).forEach(function (k) { activeSvc[k] = true; });
+  if (ui.svc) Object.keys(SERVICES).forEach(function (k) { if (ui.svc[k] === false) activeSvc[k] = false; });
+  var activeCat = ui.cat || "all";
+  var onlyWatch = !!ui.onlyWatch;
+  var hideSeen = !!ui.hideSeen;
+  var query = "";
+
+  function persistUI() { store.write("stw.ui", { svc: activeSvc, cat: activeCat, onlyWatch: onlyWatch, hideSeen: hideSeen }); }
+
+  // ---- Date helpers ----
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  function parse(d) { var p = d.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function dayLabel(d) { var dt = parse(d); return DAYS[dt.getDay()] + " " + dt.getDate() + " " + MONTHS[dt.getMonth()]; }
+  function shortDate(d) { var dt = parse(d); return dt.getDate() + " " + MONTHS[dt.getMonth()].slice(0, 3); }
+  function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+  // ---- Build control chips ----
+  var svcRow = document.getElementById("svcRow");
+  Object.keys(SERVICES).forEach(function (k) {
+    var s = SERVICES[k];
+    var n = ITEMS.filter(function (it) { return it.svc === k; }).length;
+    var b = document.createElement("button");
+    b.className = "chip svc"; b.setAttribute("aria-pressed", String(activeSvc[k]));
+    b.style.setProperty("--c", s.c);
+    b.innerHTML = '<span class="sw" style="background:' + s.c + '"></span>' + s.name + ' <span class="ct">' + n + '</span>';
+    b.addEventListener("click", function () {
+      activeSvc[k] = !activeSvc[k]; b.setAttribute("aria-pressed", String(activeSvc[k])); persistUI(); render();
+    });
+    svcRow.appendChild(b);
+  });
+
+  var catRow = document.getElementById("catRow");
+  var catDefs = [{ id: "all", label: "All" }].concat(CATS);
+  var catBtns = {};
+  catDefs.forEach(function (c) {
+    var b = document.createElement("button");
+    b.className = "chip cat"; b.setAttribute("aria-pressed", String(activeCat === c.id));
+    b.textContent = c.label;
+    b.addEventListener("click", function () {
+      activeCat = c.id;
+      Object.keys(catBtns).forEach(function (k) { catBtns[k].setAttribute("aria-pressed", String(k === c.id)); });
+      persistUI(); render();
+    });
+    catBtns[c.id] = b; catRow.appendChild(b);
+  });
+
+  var watchToggle = document.getElementById("watchToggle");
+  watchToggle.setAttribute("aria-pressed", String(onlyWatch));
+  watchToggle.addEventListener("click", function () { onlyWatch = !onlyWatch; watchToggle.setAttribute("aria-pressed", String(onlyWatch)); persistUI(); render(); });
+
+  var hideSeenBtn = document.getElementById("hideSeen");
+  hideSeenBtn.setAttribute("aria-pressed", String(hideSeen));
+  hideSeenBtn.addEventListener("click", function () { hideSeen = !hideSeen; hideSeenBtn.setAttribute("aria-pressed", String(hideSeen)); persistUI(); render(); });
+
+  document.getElementById("search").addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); render(); });
+
+  // ---- SVG icons ----
+  var STAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+  // ---- Render ----
+  var feed = document.getElementById("feed");
+  var emptyEl = document.getElementById("empty");
+
+  function filtered() {
+    return ITEMS.filter(function (it) {
+      if (!activeSvc[it.svc]) return false;
+      if (activeCat !== "all" && it.cat !== activeCat) return false;
+      if (onlyWatch && !watch[idOf(it)]) return false;
+      if (hideSeen && seen[idOf(it)]) return false;
+      if (query && it.title.toLowerCase().indexOf(query) === -1 && it.note.toLowerCase().indexOf(query) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderStats() {
+    var el = document.getElementById("stats");
+    var total = ITEMS.length;
+    var wc = ITEMS.filter(function (it) { return watch[idOf(it)]; }).length;
+    el.innerHTML = "";
+    var parts = [
+      { n: total, l: "new titles" },
+      { n: wc, l: "on your watchlist", star: true }
+    ];
+    Object.keys(SERVICES).forEach(function (k) {
+      parts.push({ n: ITEMS.filter(function (it) { return it.svc === k; }).length, l: SERVICES[k].name, c: SERVICES[k].c });
+    });
+    parts.forEach(function (p) {
+      var d = document.createElement("div"); d.className = "stat";
+      var lead = p.c ? '<span class="dot" style="background:' + p.c + '"></span>' : "";
+      d.innerHTML = lead + '<span class="n">' + p.n + '</span><span class="l">' + p.l + "</span>";
+      el.appendChild(d);
+    });
+  }
+
+  function renderRange() {
+    var dates = ITEMS.map(function (it) { return it.date; }).sort(cmp);
+    document.getElementById("daterange").innerHTML =
+      "What's landed and what's coming, <b>" + shortDate(dates[0]) + " – " + shortDate(dates[dates.length - 1]) + "</b> · UK";
+  }
+
+  function render() {
+    renderStats();
+    var list = filtered().slice().sort(function (a, b) { return cmp(a.date, b.date) || a.title.localeCompare(b.title); });
+    feed.innerHTML = "";
+    emptyEl.style.display = list.length ? "none" : "block";
+
+    var groups = {}; var order = [];
+    list.forEach(function (it) { if (!groups[it.date]) { groups[it.date] = []; order.push(it.date); } groups[it.date].push(it); });
+
+    order.forEach(function (date) {
+      var section = document.createElement("section"); section.className = "day";
+      var head = document.createElement("div"); head.className = "day-head";
+      var tag = "";
+      if (date === TODAY) tag = '<span class="tag today">Today</span>';
+      else if (date < TODAY) tag = '<span class="tag now">Available now</span>';
+      else tag = '<span class="tag soon">Coming ' + shortDate(date) + '</span>';
+      head.innerHTML = "<h2>" + dayLabel(date) + "</h2>" + tag + '<span class="line"></span>';
+      section.appendChild(head);
+
+      var grid = document.createElement("div"); grid.className = "grid";
+      groups[date].forEach(function (it) {
+        var id = idOf(it); var s = SERVICES[it.svc];
+        var card = document.createElement("article");
+        card.className = "card" + (seen[id] ? " seen" : "");
+        card.style.setProperty("--c", s.c);
+        card.innerHTML =
+          '<div class="card-top">' +
+            '<span class="svc-badge"><span class="sw"></span>' + s.name + "</span>" +
+            '<button class="star" aria-pressed="' + (watch[id] ? "true" : "false") + '" title="Add to watchlist" aria-label="Add ' + esc(it.title) + ' to watchlist">' + STAR + "</button>" +
+          "</div>" +
+          '<h3 class="title">' + esc(it.title) + "</h3>" +
+          '<div class="meta"><span class="pill">' + esc(it.type) + '</span><span class="pill date">' + shortDate(it.date) + "</span></div>" +
+          '<p class="note">' + esc(it.note) + "</p>" +
+          '<div class="card-actions">' +
+            '<button class="seenbtn">' + (seen[id] ? CHECK + " Seen" : PLUS + " Mark seen") + "</button>" +
+          "</div>";
+
+        card.querySelector(".star").addEventListener("click", function () {
+          if (watch[id]) delete watch[id]; else watch[id] = 1;
+          store.write("stw.watch", watch); render();
+        });
+        card.querySelector(".seenbtn").addEventListener("click", function () {
+          if (seen[id]) delete seen[id]; else seen[id] = 1;
+          store.write("stw.seen", seen); render();
+        });
+        grid.appendChild(card);
+      });
+      section.appendChild(grid);
+      feed.appendChild(section);
+    });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  renderRange();
+  render();
+})();
+</script>
+</body>
+</html>
