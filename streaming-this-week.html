@@ -255,7 +255,7 @@
   </div>
 
   <footer>
-    <p>Showing UK listings for early December 2026, gathered from public schedule guides. Release dates occasionally shift — check the app before planning your evening. Your watchlist and “seen” marks are saved in this browser only.</p>
+    <p>Showing UK listings for the week of 11 December 2026, gathered from public schedule guides. Release dates occasionally shift — check the app before planning your evening. Your watchlist and “seen” marks are saved in this browser only.</p>
   </footer>
 </div>
 
@@ -280,42 +280,36 @@
   // date = ISO; cat drives the Type filter; type is the human label on the card.
   var ITEMS = [
     // Netflix
-    { svc:"netflix", title:"Pride & Prejudice", type:"Limited Series", cat:"series", date:"2026-12-03", note:"Dolly Alderton's Jane Austen adaptation, with Emma Corrin, Jack Lowden and Olivia Colman." },
-    { svc:"netflix", title:"Furiosa: A Mad Max Saga", type:"Film", cat:"film", date:"2026-12-01", note:"The Mad Max prequel lands on streaming, part of a big batch of new films this week." },
-    { svc:"netflix", title:"The Gallerist", type:"Film", cat:"film", date:"2026-12-05", note:"Jenna Ortega headlines a new thriller." },
-    { svc:"netflix", title:"Fireplace", type:"Film", cat:"film", date:"2026-12-01", note:"New original film added to the December line-up." },
-    { svc:"netflix", title:"Gift", type:"Series", cat:"series", date:"2026-12-01", note:"Korean drama arriving this month." },
-    { svc:"netflix", title:"The Murder of JonBenét Ramsey", type:"Limited Series", cat:"series", date:"2026-12-10", note:"True-crime limited series." },
-    { svc:"netflix", title:"Tyson Fury vs Anthony Joshua", type:"Live Boxing", cat:"live", date:"2026-12-11", note:"Heavyweight blockbuster, streaming live (early hours of the 12th UK time)." },
+    { svc:"netflix", title:"The Murder of JonBenét Ramsey", type:"Limited Series", cat:"series", date:"2026-12-10", note:"True-crime limited series with Melissa McCarthy and Clive Owen." },
+    { svc:"netflix", title:"Bad Day", type:"Film", cat:"film", date:"2026-12-11", note:"Cameron Diaz as a single mum trying to keep a promise to her daughter on one chaotic day." },
+    { svc:"netflix", title:"Tyson Fury vs Anthony Joshua", type:"Live Boxing", cat:"live", date:"2026-12-11", note:"Heavyweight showdown live from Cardiff, with Wilder vs Opetaia on the undercard (main event early hours of the 12th UK time)." },
+    { svc:"netflix", title:"Luther", type:"Film", cat:"film", date:"2026-12-12", note:"The Idris Elba detective feature joins the catalogue." },
+    { svc:"netflix", title:"Dog Man", type:"Film", cat:"film", date:"2026-12-12", note:"Dav Pilkey's animated half-dog, half-cop hero." },
+    { svc:"netflix", title:"The Polar Express", type:"Film", cat:"film", date:"2026-12-13", note:"The animated Christmas classic, back for the season." },
+    { svc:"netflix", title:"The Watchers", type:"Film", cat:"film", date:"2026-12-13", note:"Ishana Night Shyamalan's woodland horror." },
+    { svc:"netflix", title:"Sunshine Girls", type:"Series · S1", cat:"series", date:"2026-12-15", note:"New series arrival." },
 
     // Disney+
-    { svc:"disney", title:"Breaking Spencer Matthews", type:"Documentary", cat:"other", date:"2026-12-04", note:"Feature documentary following the former Made in Chelsea star." },
-    { svc:"disney", title:"Diary of a Wimpy Kid Christmas: The Getaway", type:"Film", cat:"film", date:"2026-12-04", note:"Animated festive outing for the family." },
-    { svc:"disney", title:"Only Murders in the Building", type:"Series · S6", cat:"series", date:"2026-12-08", note:"Season 6 opens with a two-episode premiere, then weekly." },
-    { svc:"disney", title:"Raising Chelsea", type:"Series · S2", cat:"series", date:"2026-12-10", note:"Second season premiere." },
-    { svc:"disney", title:"Percy Jackson and the Olympians", type:"Series · S3 finale", cat:"series", date:"2026-12-11", note:"Season 3 wraps up." },
     { svc:"disney", title:"The Game Awards 2026", type:"Live Event", cat:"live", date:"2026-12-11", note:"Streamed live — 12:30am GMT into Friday the 11th." },
+    { svc:"disney", title:"Percy Jackson and the Olympians", type:"Series · S3 finale", cat:"series", date:"2026-12-11", note:"Season 3 wraps up." },
+    { svc:"disney", title:"Daemons of the Shadow Realm", type:"Series · S1 finale", cat:"series", date:"2026-12-12", note:"Anime season finale (episode 24)." },
+    { svc:"disney", title:"Mission: Yozakura Family", type:"Series · S2", cat:"series", date:"2026-12-13", note:"New episode of the ninja-family anime." },
+    { svc:"disney", title:"Abbott Elementary", type:"Series · S6", cat:"series", date:"2026-12-14", note:"Season 6 lands with its first seven episodes together." },
+    { svc:"disney", title:"Tracker", type:"Series · S4", cat:"series", date:"2026-12-14", note:"Season 4 continues with a new episode." },
 
-    // Prime Video
-    { svc:"prime", title:"The Man with the Bag", type:"Film", cat:"film", date:"2026-12-02", note:"Schwarzenegger and Alan Ritchson in a holiday action-comedy — Prime's headline original." },
-    { svc:"prime", title:"The Devil's Hour", type:"Series · S3", cat:"series", date:"2026-12-04", note:"Third season of the Peter Capaldi thriller." },
-    { svc:"prime", title:"Quiz from God", type:"Series", cat:"series", date:"2026-12-04", note:"New series added this week." },
-    { svc:"prime", title:"Love Actually", type:"Film", cat:"film", date:"2026-12-05", note:"The Christmas staple returns to the catalogue." },
-    { svc:"prime", title:"Sacred Jewel", type:"Series", cat:"series", date:"2026-12-05", note:"New series arrival." },
-    { svc:"prime", title:"Lee Cronin's The Mummy", type:"Film", cat:"film", date:"2026-12-07", note:"Horror reboot of the classic monster." },
-    { svc:"prime", title:"Shelter", type:"Film", cat:"film", date:"2026-12-07", note:"New film added this week." },
-    { svc:"prime", title:"Billie Eilish Concert Film", type:"Music", cat:"other", date:"2026-12-07", note:"Live concert film." },
-    { svc:"prime", title:"UEFA Champions League", type:"Live Football", cat:"live", date:"2026-12-08", note:"Tuesday-night fixture, kick-off 8pm GMT." },
-    { svc:"prime", title:"Maxton Hall: The World Between Us", type:"Series · S3", cat:"series", date:"2026-12-09", note:"Third and final season." },
+    // Prime Video (a quiet week — Maxton Hall is the headliner)
+    { svc:"prime", title:"Maxton Hall: The World Between Us", type:"Series · S3", cat:"series", date:"2026-12-09", note:"Third and final season — Amazon's biggest December premiere, now streaming." },
+    { svc:"prime", title:"Love Actually", type:"Film", cat:"film", date:"2026-12-05", note:"The Christmas staple, included with Prime." },
 
     // Sky / NOW
-    { svc:"sky", title:"Dangerous Debussy", type:"Documentary", cat:"other", date:"2026-12-01", note:"Arts documentary on Sky Arts." },
-    { svc:"sky", title:"Josh Widdicombe: Not My Cup of Tea", type:"Comedy Special", cat:"other", date:"2026-12-03", note:"Stand-up special on Sky One." },
-    { svc:"sky", title:"Never Mind the Xmas Buzzcocks", type:"Comedy", cat:"other", date:"2026-12-05", note:"Two festive specials of the music panel show." },
-    { svc:"sky", title:"The Trip to the Northern Lights", type:"Series", cat:"series", date:"2026-12-10", note:"Steve Coogan and Rob Brydon hit the road again." }
+    { svc:"sky", title:"The Trip to the Northern Lights", type:"Series", cat:"series", date:"2026-12-10", note:"Steve Coogan and Rob Brydon back on the road. Sky Atlantic / NOW." },
+    { svc:"sky", title:"Practical Magic 2", type:"Film", cat:"film", date:"2026-12-11", note:"Sandra Bullock and Nicole Kidman return, with Joey King and Maisie Williams. Sky Cinema / NOW." },
+    { svc:"sky", title:"Ice Cream Man", type:"Film", cat:"film", date:"2026-12-11", note:"Horror — an idyllic summer town descends into chaos. Sky Cinema / NOW." },
+    { svc:"sky", title:"Basquiat", type:"Documentary", cat:"other", date:"2026-12-11", note:"The life of Jean-Michel Basquiat through rare archive and unseen works (check Sky listing for channel)." },
+    { svc:"sky", title:"David", type:"Film", cat:"film", date:"2026-12-12", note:"New film on Sky Cinema / NOW." }
   ];
 
-  var TODAY = "2026-12-04";
+  var TODAY = "2026-12-11";
 
   // ---- State (persisted per-browser) ----
   var store = {
