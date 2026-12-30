@@ -1,4 +1,4 @@
-const PALETTE = [
+export const PALETTE = [
   "#d9a44a", // amber
   "#5fb8b0", // teal
   "#9d8cd9", // violet
@@ -9,6 +9,10 @@ const PALETTE = [
   "#c98860", // clay
   "#b57fc4", // orchid
   "#6bafc7", // harbor
+  "#86b98a", // sage
+  "#e0866f", // coral
+  "#cdb48a", // sand
+  "#b9b0e8", // lavender
 ] as const;
 
 // Special-cased tags still occupy a slot in the alphabetical index count below

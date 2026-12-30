@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { getAllSiteTags } from "./tags";
+import { PALETTE } from "../tagColors";
 
 describe("getAllSiteTags", () => {
   it("merges post tags and project tags with no duplicates", () => {
@@ -18,7 +19,7 @@ describe("getAllSiteTags", () => {
     expect(getAllSiteTags([], [])).toEqual([]);
   });
 
-  it("keeps the real site's tag count within the 10-color palette capacity", () => {
-    expect(getAllSiteTags().length).toBeLessThanOrEqual(10);
+  it("keeps the real site's tag count within the palette capacity", () => {
+    expect(getAllSiteTags().length).toBeLessThanOrEqual(PALETTE.length);
   });
 });
