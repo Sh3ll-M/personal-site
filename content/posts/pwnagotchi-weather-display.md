@@ -1,7 +1,7 @@
 ---
 title: "Turning a dead pwnagotchi into an e-ink weather display"
 date: "2026-12-30"
-tags: ["raspberry-pi", "python", "e-ink"]
+tags: ["electronics", "raspberry-pi", "python"]
 excerpt: "My 2021 pwnagotchi never worked, so I rebuilt it and gave it a proper job: a little e-ink screen that tells me the weather in Morpeth and the Newcastle score."
 ---
 
