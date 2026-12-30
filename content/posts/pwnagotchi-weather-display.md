@@ -15,7 +15,7 @@ booting again. Then I decided I did not actually want a pwnagotchi. What I wante
 was a gadget that does something useful every day. A small, always-on, low-power
 screen is perfect for the weather, so that is what it became.
 
-![The weather display's main page: Morpeth, 8 degrees and mainly clear, feels like 5, high 9 low 6, rain from 3am](/images/posts/pwnagotchi-weather-display/now.png)
+![The finished device: a small e-ink screen on a Pi Zero showing Morpeth, 8 degrees and clear, feels like 4, high 10 low 6, dry for 18 hours](/images/posts/pwnagotchi-weather-display/device.webp)
 
 ## Getting it to boot
 
@@ -25,6 +25,8 @@ pwnagotchi image. Even then it sat there flashing its LED seven times, which is
 the Pi's way of saying "I can't find a kernel I can run". The fix was two lines
 in `config.txt` telling it to use the 32-bit kernel. Easy once you know, baffling
 until you do.
+
+![The PiSugar 2 battery board next to its 1200mAh battery, wired together on the back of the Pi](/images/posts/pwnagotchi-weather-display/pisugar.webp)
 
 With it booting, I connected over USB with SSH, switched off the pwnagotchi
 services (stopped, not deleted, in case I ever want them back), turned the Wi-Fi
@@ -38,7 +40,9 @@ The display is a Python script that pulls the forecast from
 Pillow. The screen is only 250 by 122 pixels and strictly black and white, so
 every pixel has to earn its place.
 
-The screen is adaptive. On a quiet day it just shows the main "now" page above.
+![The main "now" page as rendered by the preview mode: Morpeth, 8 degrees and mainly clear, high 9 low 6, rain from 3am](/images/posts/pwnagotchi-weather-display/now.png)
+
+The screen is adaptive. On a quiet day it just shows the main "now" page.
 When the weather is worth knowing about, extra pages join the rotation:
 
 - an **alert page** for heavy rain, snow, gusts of 40mph or more, or frost
