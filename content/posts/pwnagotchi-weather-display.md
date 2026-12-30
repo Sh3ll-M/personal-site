@@ -114,5 +114,4 @@ staring at the panel waiting for it to refresh. That is where the images in this
 post came from.
 
 Next up might be showing my next calendar event, and there is a bigger plan
-brewing for a 7.5" e-ink desk calendar on its own board. Not bad for something
-that spent four years in a drawer.
+brewing for a 7.5" e-ink desk calendar on its own board.
