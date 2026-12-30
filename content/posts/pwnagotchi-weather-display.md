@@ -17,6 +17,24 @@ screen is perfect for the weather, so that is what it became.
 
 ![The finished device: a small e-ink screen on a Pi Zero showing Morpeth, 8 degrees and clear, feels like 4, high 10 low 6, dry for 18 hours](/images/posts/pwnagotchi-weather-display/device.webp)
 
+## What it is made of
+
+**Hardware**
+
+- Raspberry Pi Zero W (the original Rev 1.1, not the Zero 2)
+- Waveshare 2.13" e-ink HAT (V2): 250 by 122 pixels, black and white
+- PiSugar 2 battery board with a 1200mAh battery
+- A microSD card for the operating system
+- A micro-USB cable, for setting it up over SSH before it was on Wi-Fi
+
+**Software and data**
+
+- The jayofelony pwnagotchi image (v2.9.5.6, 32-bit), kept as the base system
+- Python with Pillow to draw the screens
+- [Open-Meteo](https://open-meteo.com/) for the forecast
+- ESPN's public scoreboard feed for the football
+- systemd to run it all on a timer
+
 ## Getting it to boot
 
 The first hurdle was just getting the Pi alive. The original Zero W is old,
