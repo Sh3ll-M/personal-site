@@ -65,6 +65,20 @@ npm test          # run the content-pipeline test suite
 npm run build     # production build
 ```
 
+Gotchas:
+
+- A new post or project only renders once its file is committed, because the
+  date and hash come from git history.
+- Don't run `npm run build` while `npm run dev` is running; it overwrites
+  `.next` and the dev server loses its styles (restart it to fix).
+- Locally on Windows the build fails on the `opengraph-image` routes
+  ("Invalid URL"). Vercel builds them fine.
+- Every distinct tag needs a colour in `lib/tagColors.ts`; the tag test fails
+  otherwise.
+
+There's a Claude Code skill for the whole write, preview and publish flow in
+`.claude/skills/publish-post/`.
+
 ## Background
 
 Design spec and implementation plan for how this was built live under
